@@ -15,6 +15,8 @@ lint = ["prek"]
 dev = [
   "dnspython>=2.9.2",
   "homeassistant",
+  # The plugin always mocks Bluetooth: the extra pins the versions it supports.
+  "pytest-homeassistant[bluetooth]",
   {include-group = "lint"},
 ]
 
@@ -33,3 +35,11 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 ignore-words-list = "hass"
 skip = "./.*,*.csv,*.json,uv.lock"
 quiet-level = 2
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# Let Home Assistant install its httpx alias before respx is imported.
+addopts = "-p no:respx"
+pythonpath = ["."]
+testpaths = ["tests"]

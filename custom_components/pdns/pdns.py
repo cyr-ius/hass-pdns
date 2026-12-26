@@ -4,6 +4,7 @@ import asyncio
 import ipaddress
 import logging
 import socket
+import time
 from datetime import datetime
 from typing import Any
 
@@ -77,8 +78,6 @@ class PDNS:
         """Initialize."""
         # None or empty: the zone's primary server (SOA MNAME) is used
         self.server = servername or None
-        alias_name = dns.name.from_text(alias)
-        self.alias = alias_name
         # Detected on the server at each update (see _find_zone)
         self.zone: dns.name.Name | None = None
         self.algorithm = algorithm
@@ -87,10 +86,20 @@ class PDNS:
         if ip_version not in IP_VERSION_RECORDS:
             raise ValueError(f"Unsupported IP version: {ip_version}")
         self.record_types = IP_VERSION_RECORDS[ip_version]
-        self._key_name = dns.name.from_text(username)
         # TSIG keys from BIND/PowerDNS often lack base64 padding
         padded_secret = password + "=" * (-len(password) % 4)
-        self._keyring = dns.tsigkeyring.from_text({username: padded_secret})
+        try:
+            self.alias = dns.name.from_text(alias)
+            self._key_name = dns.name.from_text(username)
+            self._keyring = dns.tsigkeyring.from_text({username: padded_secret})
+            # The decoder skips invalid characters: the key may end up empty
+            if not self._keyring[self._key_name]:
+                raise ValueError("Empty TSIG secret")
+        except (ValueError, dns.exception.DNSException) as error:
+            # Only the error type: the message could quote part of the secret
+            raise InvalidConfig(
+                f"Invalid alias or TSIG key ({type(error).__name__})"
+            ) from error
 
     async def async_update(self) -> dict[str, Any]:
         """Update DNS records via RFC 2136 dynamic update with TSIG."""
@@ -308,7 +317,13 @@ class PDNS:
             sock.connect((server_ip, DNS_PORT))
             sock.send(wire)
             source_ip = str(sock.getsockname()[0])
+            # Global deadline: unrelated datagrams must not extend the wait
+            deadline = time.monotonic() + DNS_TIMEOUT
             while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError(f"No valid response from {server_ip}")
+                sock.settimeout(remaining)
                 data = sock.recv(65535)
                 try:
                     response = dns.message.from_wire(
@@ -343,6 +358,10 @@ def _describe_source(source_ip: str, public_ips: dict[str, str]) -> str:
 
 class PDNSFailed(Exception):
     """Error to indicate there is invalid pdns communication."""
+
+
+class InvalidConfig(PDNSFailed):
+    """Error to indicate the alias or the TSIG key is malformed."""
 
 
 class DetectionFailed(PDNSFailed):

@@ -42,6 +42,7 @@ from .pdns import (
     PDNS,
     CannotConnect,
     DetectionFailed,
+    InvalidConfig,
     PDNSFailed,
     ServerNotFound,
     TimeoutExpired,
@@ -103,6 +104,8 @@ async def async_validate_update(
         _LOGGER.warning(
             "Validation of %s (%s) failed: %s", data[CONF_ALIAS], ip_version, error
         )
+        if isinstance(error, InvalidConfig):
+            return {"base": "invalid_config"}
         if isinstance(error, ServerNotFound):
             return {"base": "server_not_found"}
         if isinstance(error, ZoneNotFound):
@@ -137,7 +140,13 @@ class DualStackCheckMixin:
 
     async def async_step_dual_check(self, user_input=None) -> ConfigFlowResult:
         """Detect IPv4 and IPv6, then run a first update if both are available."""
-        client = _build_client(self.hass, self._test_data, IP_VERSION_BOTH)
+        try:
+            client = _build_client(self.hass, self._test_data, IP_VERSION_BOTH)
+        except InvalidConfig as error:
+            _LOGGER.warning(
+                "Validation of %s failed: %s", self._test_data[CONF_ALIAS], error
+            )
+            return self._async_show_main_form({"base": "invalid_config"})
         detected = await client.async_detect_public_ips()
         working = [rdtype for rdtype, ip in detected.items() if isinstance(ip, str)]
         placeholders = {

@@ -34,6 +34,7 @@
     },
     "error": {
       "update_failed": "Mise à jour en erreur.",
+      "invalid_config": "Alias DNS ou clé TSIG invalide. Vérifiez l'alias, le nom de la clé et le secret base64.",
       "login_incorrect": "Impossible de se connecter ou authentification TSIG échouée.",
       "timeout": "Timeout dépassé.",
       "unknown": "Erreur inconnue.",
@@ -73,6 +74,7 @@
     },
     "error": {
       "update_failed": "Mise à jour en erreur.",
+      "invalid_config": "Alias DNS ou clé TSIG invalide. Vérifiez l'alias, le nom de la clé et le secret base64.",
       "login_incorrect": "Impossible de se connecter ou authentification TSIG échouée.",
       "timeout": "Timeout dépassé.",
       "unknown": "Erreur inconnue.",

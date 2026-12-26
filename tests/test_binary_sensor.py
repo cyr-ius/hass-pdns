@@ -38,10 +38,6 @@ async def test_no_problem_after_an_update(hass: HomeAssistant, entity_id: str) -
     assert state.attributes["public_ip"] == PUBLIC_IPV4
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Known bug: the sensor becomes unavailable instead of on",
-)
 async def test_problem_after_a_failed_update(
     hass: HomeAssistant,
     entity_id: str,

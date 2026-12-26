@@ -32,9 +32,14 @@ class DyndnsStatus(CoordinatorEntity[PDNSDataUpdateCoordinator], BinarySensorEnt
         self._attr_unique_id = coordinator.config_entry.entry_id
 
     @property
-    def is_on(self):
-        """Return true if the binary sensor have a trouble."""
-        return self.available is False
+    def available(self) -> bool:
+        """Stay available after a failed update, to report the problem."""
+        return True
+
+    @property
+    def is_on(self) -> bool:
+        """Return true if the last update failed."""
+        return not self.coordinator.last_update_success
 
     @property
     def extra_state_attributes(self):

@@ -34,6 +34,7 @@
     },
     "error": {
       "update_failed": "Update failed.",
+      "invalid_config": "Invalid DNS alias or TSIG key. Check the alias, the key name and the base64 secret.",
       "login_incorrect": "Cannot connect to server or TSIG authentication failed.",
       "timeout": "Connection timeout.",
       "unknown": "Unknown error.",
@@ -73,6 +74,7 @@
     },
     "error": {
       "update_failed": "Update failed.",
+      "invalid_config": "Invalid DNS alias or TSIG key. Check the alias, the key name and the base64 secret.",
       "login_incorrect": "Cannot connect to server or TSIG authentication failed.",
       "timeout": "Connection timeout.",
       "unknown": "Unknown error.",

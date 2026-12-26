@@ -14,4 +14,4 @@ permissions:
 
 jobs:
   validate:
-    uses: cyr-ius/.github/.github/workflows/ha-validate.yml@v1
+    uses: cyr-ius/.github/.github/workflows/ha-validate.yml@e7f22cd6cf410200dd7c5cb329a76fd9b9bc565f # v1

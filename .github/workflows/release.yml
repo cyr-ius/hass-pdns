@@ -13,6 +13,6 @@ jobs:
   release:
     permissions:
       contents: write
-    uses: cyr-ius/.github/.github/workflows/ha-release.yml@v1
+    uses: cyr-ius/.github/.github/workflows/ha-release.yml@e7f22cd6cf410200dd7c5cb329a76fd9b9bc565f # v1
     with:
       domain: "pdns"
